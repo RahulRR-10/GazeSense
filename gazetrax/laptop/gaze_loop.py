@@ -11,7 +11,7 @@ prediction) is exactly the same as the original.
 
 import numpy as np
 
-from eyetrax.gaze import GazeEstimator
+from iris_extractor import IrisGazeEstimator
 from eyetrax.filters import OneEuroSmoother
 
 
@@ -19,7 +19,7 @@ class GazePipeline:
     """End-to-end gaze estimation: extract → predict → 1-Euro smooth."""
 
     def __init__(self):
-        self.estimator = GazeEstimator(model_name="ridge")
+        self.estimator = IrisGazeEstimator(model_name="ridge")
         self.smoother  = OneEuroSmoother(
             min_cutoff=1.5,
             beta=0.05,
