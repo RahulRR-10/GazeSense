@@ -18,7 +18,7 @@ from eyetrax.gaze import GazeEstimator
 from pcr_extractor import PCRExtractor
 from rpi_receiver import RPiReceiver
 
-RPI_URL = "http://10.81.196.135:5000/video"
+RPI_URL = "http://10.247.216.135:5000/video"
 
 # ── Patch 1: open_camera → RPi stream ─────────────────
 def patched_open_camera(index=0):

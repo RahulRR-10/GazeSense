@@ -39,7 +39,7 @@ try:
 except ImportError:
     RPiReceiver = None
 
-RPI_URL = "http://10.81.196.135:5000/video"
+RPI_URL = "http://10.247.216.135:5000/video"
 
 # ── Colours ────────────────────────────────────────────
 BG         = (12, 12, 28)
