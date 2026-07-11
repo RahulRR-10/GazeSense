@@ -48,6 +48,9 @@ class DwellKeyboard:
         # Gaze position (updated from tracking thread)
         self.gaze = (screen_w // 2, screen_h // 2)
 
+        # Hysteresis snap: when set, cursor draws at key center
+        self._snap_pos = None
+
         # Selection flash effect
         self._flash_key = None
         self._flash_end = 0.0
@@ -103,10 +106,20 @@ class DwellKeyboard:
         self.gaze = (int(x), int(y))
 
     def get_key_at(self, x, y):
-        """Return the key label under *(x, y)*, or ``None``."""
+        """Return the key label under *(x, y)*, or ``None``.
+
+        Uses hysteresis: once a key is being dwelled on, its hit area
+        is inflated so brief jitter at the border doesn't reset dwell.
+        """
         for key, rect in self.key_rects.items():
             if rect.collidepoint(x, y):
                 return key
+        if self.dwell_key is not None:
+            rect = self.key_rects.get(self.dwell_key)
+            if rect:
+                margin = int(self.sw * 0.015)
+                if rect.inflate(margin * 2, margin * 2).collidepoint(x, y):
+                    return self.dwell_key
         return None
 
     def tick(self):
@@ -118,9 +131,24 @@ class DwellKeyboard:
                 self._flash_key = key
                 self._flash_end = time.time() + 0.18
                 self.dwell_key = None
+                self._snap_pos = None
+            else:
+                rect = self.key_rects[key]
+                if rect.collidepoint(*self.gaze):
+                    self._snap_pos = None
+                else:
+                    self._snap_pos = rect.center
         else:
             self.dwell_key = key
             self.dwell_start = time.time()
+            if key is not None:
+                rect = self.key_rects[key]
+                if not rect.collidepoint(*self.gaze):
+                    self._snap_pos = rect.center
+                else:
+                    self._snap_pos = None
+            else:
+                self._snap_pos = None
 
     def _select(self, key):
         if key == "DEL":
@@ -222,7 +250,10 @@ class DwellKeyboard:
 
     # -- gaze cursor ------------------------------------
     def _draw_cursor(self, surface):
-        gx, gy = self.gaze
+        if self._snap_pos is not None:
+            gx, gy = self._snap_pos
+        else:
+            gx, gy = self.gaze
 
         # Soft glow rings
         for r in range(14, 5, -2):
